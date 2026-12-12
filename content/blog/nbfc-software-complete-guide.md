@@ -10,7 +10,7 @@ author: "CS Manoj Famra"
 draft: false
 ---
 
-"NBFC software" is not one product. It is a stack of five layers — origination, loan management,
+"[NBFC software](/platform/)" is not one product. It is a stack of five layers — origination, loan management,
 accounting, collections and regulatory reporting — plus the external services each layer calls. A
 lender can buy all five as one platform or assemble them from specialists, and the decision matters
 less than the seams: almost every operational failure in a lending business happens where one system

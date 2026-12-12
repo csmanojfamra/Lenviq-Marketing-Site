@@ -2342,6 +2342,8 @@ describe("owner pages are linked in the words they own", () => {
 
   it.runIf(existsSync(OUT))("links each post to its owner page inside the first two hundred words", () => {
     const early: [string, string, string][] = [
+      ["/blog/nbfc-software-complete-guide/", "/platform/", "NBFC software"],
+      ["/blog/loan-management-software-for-nbfc/", "/loan-management-system/", "loan management software for NBFCs"],
       ["/blog/how-to-choose-loan-management-software-nbfc/", "/loan-management-system/", "loan management software for NBFCs"],
       ["/blog/how-to-automate-loan-origination-nbfc/", "/loan-origination-software/", "loan origination software"],
       ["/blog/gold-loan-management-software-nbfc/", "/gold-loan-software/", "gold loan software"],
@@ -2356,9 +2358,9 @@ describe("owner pages are linked in the words they own", () => {
       // byline and reading time sit between the heading and the prose; they are well under fifty words
       expect(text(main.slice(0, m!.index)).split(" ").length, `${p}: the link is not early`).toBeLessThan(250);
     }
-    // already linked before this brief, further down and in other words — left as they were
-    expect(html("/blog/nbfc-software-complete-guide/")).toContain('href="/platform/"');
-    expect(html("/blog/loan-management-software-for-nbfc/")).toContain('href="/loan-management-system/"');
+    // these two already linked to the owner page further down, in other words; both links stand
+    expect(html("/blog/nbfc-software-complete-guide/").split('href="/platform/"').length - 1).toBeGreaterThanOrEqual(2);
+    expect(html("/blog/loan-management-software-for-nbfc/").split('href="/loan-management-system/"').length - 1).toBeGreaterThanOrEqual(2);
     expect(anchor(html("/loan-origination-software/"), "/blog/what-is-a-loan-origination-system/", "what is a loan origination system")).toBe(true);
     expect(anchor(html("/glossary/dpd/"), "/blog/bucket-movement-and-flow-rates/", "delinquency bucket")).toBe(true);
   });

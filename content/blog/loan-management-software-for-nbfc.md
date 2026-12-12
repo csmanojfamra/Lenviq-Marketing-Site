@@ -17,7 +17,8 @@ board and the statutory auditor ask for. For an Indian NBFC the deciding questio
 system has the most features. It is which one computes the regulatory positions **where the money
 is** — in the engine that moves it — rather than assembling them in a spreadsheet at quarter-end.
 
-This guide sets out what such a system has to do, how the pieces fit, what build-versus-buy really
+This guide sets out what [loan management software for NBFCs](/loan-management-system/) has to do, how
+the pieces fit, what build-versus-buy really
 costs, and the questions that separate a good demonstration from a system you can still rely on in
 year three.
 
