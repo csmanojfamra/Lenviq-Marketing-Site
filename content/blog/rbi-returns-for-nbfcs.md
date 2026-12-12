@@ -14,7 +14,8 @@ ones apply to me*, and *where do the figures come from*. They have different ans
 is the one that costs time, because a return is not a form — it is an assertion about the books, and
 the books have to be able to produce it twice and get the same answer.
 
-This page takes the returns one at a time. Applicability and timing come from the Reserve Bank's
+This page takes the returns one at a time, which is also how [NBFC compliance software](/compliance/)
+has to produce them. Applicability and timing come from the Reserve Bank's
 2024 Directions. The note on what each return is built from is an operational observation, not a
 regulatory requirement, and is marked as such.
 

@@ -5,8 +5,16 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
-      // Same words as the navigation's own first item — the page has one name on this site.
-      { href: "/platform/", label: "Everything it does" },
+      /*
+       * Named for what a lender searches, not for the menu. This is the one link every page on the
+       * site carries to each of these, so its words are the anchor text those pages are known by:
+       * "Everything it does" told a crawler nothing about /platform/, and the origination,
+       * servicing and compliance pages had no site-wide link at all.
+       */
+      { href: "/platform/", label: "NBFC software" },
+      { href: "/loan-origination-software/", label: "Loan origination software" },
+      { href: "/loan-management-system/", label: "Loan management software" },
+      { href: "/compliance/", label: "Compliance" },
       { href: "/reports/", label: "Reports" },
       { href: "/security/", label: "Security" },
     ],
@@ -26,6 +34,9 @@ const COLUMNS = [
       { href: "/vehicle-loan-software/", label: "Vehicle loan software" },
       { href: "/loan-against-property-software/", label: "Loan against property software" },
       { href: "/gold-loan-software/", label: "Gold loan software" },
+      { href: "/business-loan-software/", label: "Business loan software" },
+      { href: "/cash-credit-software/", label: "Cash credit software" },
+      { href: "/microfinance-software/", label: "Microfinance software" },
     ],
   },
   {
@@ -35,7 +46,6 @@ const COLUMNS = [
     title: "Resources",
     links: [
       { href: "/tools/", label: "Free tools" },
-      { href: "/compliance/", label: "Compliance" },
       { href: "/help/", label: "Help" },
       { href: "/glossary/", label: "Glossary" },
       { href: "/blog/", label: "Blog" },

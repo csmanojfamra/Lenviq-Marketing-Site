@@ -79,7 +79,7 @@ export const TERMS: Term[] = [
     example:
       "An instalment falls due on 5 April and is unpaid. On 30 April the account is at 25 DPD and sits in SMA-1. A part payment on 1 May that does not clear the 5 April instalment in full does not reset the count — DPD runs from the oldest unpaid due date, so it continues to 26.",
     matters:
-      "Because everything downstream inherits it. If DPD is computed one way for classification and another way for the interest rate or for a renewal check, a lender ends up with two answers to whether the borrower is in arrears, and an inspection will find both.",
+      "Because everything downstream inherits it, from the classification to the [delinquency bucket](/blog/bucket-movement-and-flow-rates/) an account is counted in. If DPD is computed one way for classification and another way for the interest rate or for a renewal check, a lender ends up with two answers to whether the borrower is in arrears, and an inspection will find both.",
     regulatory:
       "The Reserve Bank's November 2021 clarification requires an account to be flagged overdue in the day-end process for the due date itself. Classification starts on day one; there is no flagging grace.",
     inProduct:

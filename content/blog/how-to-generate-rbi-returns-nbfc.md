@@ -16,7 +16,7 @@ eventually differ. [The work of return preparation should be **checking**, not
 assembling](/solutions/compliance-officer-the-quarter/).
 
 This guide covers which returns apply, what each is built from, and how to tell whether your
-reporting is traceable.
+reporting — or your [NBFC compliance software](/compliance/) — is traceable.
 
 ## Which returns does an NBFC file?
 

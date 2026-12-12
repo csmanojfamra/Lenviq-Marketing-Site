@@ -9,7 +9,7 @@ draft: false
 ---
 
 Automate the **gathering, checking and routing** in [loan origination](/blog/what-is-a-loan-origination-system/); keep the **credit decision** a
-judgement made by a person with authority to make it. Everything between a lead and a disbursement is
+judgement made by a person with authority to make it. Everything [loan origination software](/loan-origination-software/) handles between a lead and a disbursement is
 either evidence collection, a rule that can be stated, or a decision — and the productivity comes
 from making the first two automatic so the third gets the attention.
 

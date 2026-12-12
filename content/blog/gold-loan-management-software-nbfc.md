@@ -18,7 +18,8 @@ auction paths correctly. The Reserve Bank of India (Lending Against Gold and Sil
 Directions, 2025 made the first of those prescriptive, and most systems built before them value gold
 on a basis that no longer meets it.
 
-This guide covers what has to be implemented and how to test a vendor's version of it.
+This guide covers what [gold loan software](/gold-loan-software/) has to implement and how to test a
+vendor's version of it.
 
 ## How must gold collateral be valued?
 

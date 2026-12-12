@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { proseLinks } from "@/lib/prose-links";
 import { JsonLd, breadcrumbList } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
@@ -51,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
  * The `id` makes each section addressable, so a post can link to the part of a definition it
  * actually means rather than to the top of the page.
  */
-function Part({ id, head, children }: { id: string; head: string; children?: string }) {
+function Part({ id, head, children }: { id: string; head: string; children?: ReactNode }) {
   if (!children) return null;
   return (
     <section className="mt-s5">
@@ -132,7 +134,7 @@ export default async function TermPage({ params }: { params: Promise<{ slug: str
 
       <Part id="how-it-is-calculated" head={`How ${is} ${short} calculated?`}>{t.computed}</Part>
       <Part id="worked-example" head={`${Short}: a worked example`}>{t.example}</Part>
-      <Part id="why-it-matters" head={`Why ${does} ${short} matter?`}>{t.matters}</Part>
+      <Part id="why-it-matters" head={`Why ${does} ${short} matter?`}>{t.matters ? proseLinks(t.matters) : undefined}</Part>
       <Part id="regulatory-position" head={`What the regulations say about ${short}`}>{t.regulatory}</Part>
       <Part id="in-a-lending-system" head={`What a lending system has to do about ${short}`}>{t.inProduct}</Part>
 

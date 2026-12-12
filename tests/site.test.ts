@@ -2301,3 +2301,87 @@ describe("titles and H1s name what the page is", () => {
     expect(wrong).toEqual([]);
   });
 });
+
+/**
+ * The pages that own a search are linked to in the words of that search (SEO week 1, T4).
+ *
+ * A footer link is the one link every page carries, so its text is the anchor a page is known by
+ * site-wide; and a post about a subject links, early and in a sentence, to the page that sells it.
+ */
+describe("owner pages are linked in the words they own", () => {
+  const OUT = resolve(__dirname, "../out");
+  const html = (p: string) => readFileSync(join(OUT, p, "index.html"), "utf8");
+  const text = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const anchor = (h: string, href: string, label: string) =>
+    [...h.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].some((m) => m[1] === href && text(m[2]) === label);
+  const MONEY = [
+    "/platform/", "/loan-origination-software/", "/loan-management-system/", "/compliance/",
+    "/personal-loan-software/", "/vehicle-loan-software/", "/loan-against-property-software/",
+    "/gold-loan-software/", "/business-loan-software/", "/cash-credit-software/", "/microfinance-software/",
+  ];
+
+  it.runIf(existsSync(OUT))("names the product and every loan product in the footer", () => {
+    const footer = /<footer\b[\s\S]*?<\/footer>/.exec(html("/"))![0];
+    const want: [string, string][] = [
+      ["/platform/", "NBFC software"], ["/loan-origination-software/", "Loan origination software"],
+      ["/loan-management-system/", "Loan management software"], ["/compliance/", "Compliance"],
+      ["/reports/", "Reports"], ["/security/", "Security"],
+      ["/personal-loan-software/", "Personal loan software"], ["/vehicle-loan-software/", "Vehicle loan software"],
+      ["/loan-against-property-software/", "Loan against property software"], ["/gold-loan-software/", "Gold loan software"],
+      ["/business-loan-software/", "Business loan software"], ["/cash-credit-software/", "Cash credit software"],
+      ["/microfinance-software/", "Microfinance software"],
+    ];
+    for (const [href, label] of want) expect(anchor(footer, href, label), `${href} as "${label}"`).toBe(true);
+    // one link each: a page listed in two columns is the same anchor twice on every page
+    for (const [href] of want) expect(footer.split(`href="${href}"`).length - 1, href).toBe(1);
+  });
+
+  it.runIf(existsSync(OUT))("links every product page to the platform as NBFC software", () => {
+    for (const p of MONEY.filter((m) => m !== "/platform/")) expect(anchor(html(p), "/platform/", "NBFC software"), p).toBe(true);
+  });
+
+  it.runIf(existsSync(OUT))("links each post to its owner page inside the first two hundred words", () => {
+    const early: [string, string, string][] = [
+      ["/blog/how-to-choose-loan-management-software-nbfc/", "/loan-management-system/", "loan management software for NBFCs"],
+      ["/blog/how-to-automate-loan-origination-nbfc/", "/loan-origination-software/", "loan origination software"],
+      ["/blog/gold-loan-management-software-nbfc/", "/gold-loan-software/", "gold loan software"],
+      ["/blog/rbi-returns-for-nbfcs/", "/compliance/", "NBFC compliance software"],
+      ["/blog/how-to-generate-rbi-returns-nbfc/", "/compliance/", "NBFC compliance software"],
+    ];
+    for (const [p, href, label] of early) {
+      // the article body: from the end of the H1 to the link
+      const main = html(p).split("</h1>")[1];
+      const m = new RegExp(`<a\\b[^>]*href="${href}"[^>]*>${label}</a>`).exec(main);
+      expect(m, `${p}: no "${label}" link to ${href}`).not.toBeNull();
+      // byline and reading time sit between the heading and the prose; they are well under fifty words
+      expect(text(main.slice(0, m!.index)).split(" ").length, `${p}: the link is not early`).toBeLessThan(250);
+    }
+    // already linked before this brief, further down and in other words — left as they were
+    expect(html("/blog/nbfc-software-complete-guide/")).toContain('href="/platform/"');
+    expect(html("/blog/loan-management-software-for-nbfc/")).toContain('href="/loan-management-system/"');
+    expect(anchor(html("/loan-origination-software/"), "/blog/what-is-a-loan-origination-system/", "what is a loan origination system")).toBe(true);
+    expect(anchor(html("/glossary/dpd/"), "/blog/bucket-movement-and-flow-rates/", "delinquency bucket")).toBe(true);
+  });
+
+  it.runIf(existsSync(OUT))("puts every page in the sitemap within three clicks of home, and eight links behind each money page", () => {
+    const links = (p: string) =>
+      existsSync(join(OUT, p, "index.html"))
+        ? [...new Set([...html(p).matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g)].map((m) => m[1]))]
+        : [];
+    const depth = new Map<string, number>([["/", 0]]);
+    let frontier = ["/"];
+    while (frontier.length) {
+      const next: string[] = [];
+      for (const p of frontier) for (const t of links(p)) {
+        if (!depth.has(t) && existsSync(join(OUT, t, "index.html"))) { depth.set(t, depth.get(p)! + 1); next.push(t); }
+      }
+      frontier = next;
+    }
+    const far = sitemap().map((e) => new URL(e.url).pathname).filter((p) => p.endsWith("/")).filter((p) => !((depth.get(p) ?? 99) <= 3));
+    expect(far).toEqual([]);
+    for (const m of MONEY) {
+      const from = [...depth.keys()].filter((p) => p !== m && links(p).includes(m));
+      expect(from.length, `${m}: ${from.length} pages link to it`).toBeGreaterThanOrEqual(8);
+    }
+  });
+});

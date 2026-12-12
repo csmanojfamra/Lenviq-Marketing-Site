@@ -8,7 +8,7 @@ author: "CS Manoj Famra"
 draft: false
 ---
 
-Choose loan management software on **what it does at the edges**, not on the length of its feature
+Choose [loan management software for NBFCs](/loan-management-system/) on **what it does at the edges**, not on the length of its feature
 list. Every vendor demonstrates a loan being disbursed and an instalment being collected. What
 separates a platform you can run a book on from one you will replace in three years is what happens
 when an account turns bad, when a scheme is edited, when a receipt is reversed, and when two people

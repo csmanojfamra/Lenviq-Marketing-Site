@@ -80,7 +80,11 @@ export default function Page() {
           <Link href="/loan-management-system/" className="underline decoration-line underline-offset-4 hover:text-ink">
             loan management system
           </Link>{" "}
-          page, and the two meet at disbursement.
+          page, and the two meet at disbursement. For the definition itself, read{" "}
+          <Link href="/blog/what-is-a-loan-origination-system/" className="underline decoration-line underline-offset-4 hover:text-ink">
+            what is a loan origination system
+          </Link>
+          .
         </p>
         <div className="mt-s5 flex flex-wrap gap-s3">
           <ButtonLink href="/contact/">Talk to us about your file flow</ButtonLink>
