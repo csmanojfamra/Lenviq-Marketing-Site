@@ -67,20 +67,21 @@ export interface ProductSpec {
   title: string;
   /** ~155 characters, written to be clicked. */
   description: string;
+  /**
+   * The H1 names the product in the words a lender searches for — "Gold loan software for NBFCs".
+   * A reader arriving from that search has to see in two seconds that this is the right page.
+   */
   h1: string;
   /**
-   * A plain confirming line under the H1, for pages whose H1 is literary.
+   * The line the page used to open on, kept in full under the H1.
    *
-   * THE JUDGEMENT (brief §4.1). Four of these H1s name no product — "The security drives away, and
-   * keeps its own calendar" — and two already do: "Business loan software, for borrowers that are
-   * not people" says it in three words. So this is set on the literary ones and LEFT UNSET on the
-   * two that confirm already, because a confirming line under a confirming H1 is duplication a
-   * reader notices.
+   * These pages were headed by a sentence about the asset class — "A gold book is priced by the
+   * day and released by the clock" — with a plain confirming line beneath. That is the right way
+   * round for somebody already reading and the wrong way round for a search result, so the two
+   * swapped places (SEO week 1, T3): the plain term is the H1 and the sentence follows it.
    *
-   * The literary line is kept in full. Nothing good is lost; what is added is the two-second
-   * answer to "am I in the right place" for somebody arriving from a search for the plain term.
-   * This affects BOUNCE and not CTR — the titles are untouched — so it is deliberately the
-   * smallest change that addresses the question rather than a rewrite.
+   * Unset where the H1 already carries the sentence after the term ("Vehicle loan software for
+   * NBFCs: the security drives away…"), because the same line twice is duplication a reader notices.
    */
   subhead?: string;
   /** Two paragraphs: what this is, who it is for. */

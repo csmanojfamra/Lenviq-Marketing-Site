@@ -16,7 +16,7 @@ import { proseLinks } from "@/lib/prose-links";
  * reversed, what is provided, and where each of those lands in the ledger.
  */
 export const metadata: Metadata = pageMetadata({
-  title: "Loan management system (LMS) for NBFCs",
+  title: "Loan management software for NBFCs (LMS)",
   description:
     "Loan management software for NBFCs: nightly accrual, day-end DPD and NPA, income reversal, provisioning at the NBFC rates, and the accounting under it.",
   path: "/loan-management-system/",
@@ -69,7 +69,7 @@ export default function Page() {
       <Section className="pt-s7">
         <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-slate-mid">Loan management</p>
         <h1 className="mt-s2 max-w-4xl text-[34px] font-extrabold leading-[1.1] tracking-display-tight text-ink sm:text-[46px]">
-          Loan management, from the disbursement to the no-dues letter.
+          Loan management software for NBFCs, from disbursement to the no-dues letter
         </h1>
         <p className="mt-s4 max-w-prose text-[18px] leading-prose text-slate-mid">
           Once the money has left, lending becomes arithmetic that runs whether anyone opens the

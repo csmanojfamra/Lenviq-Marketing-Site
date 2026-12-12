@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = anyPostBySlug(slug);
   if (!p) return {};
   return pageMetadata({
-    title: p.title,
+    title: p.seoTitle,
     description: p.metaDescription,
     path: `/blog/${p.slug}/`,
     type: "article",
@@ -189,6 +189,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <h1 className="mt-s2 max-w-3xl text-[32px] font-extrabold leading-[1.12] tracking-display-tight text-ink sm:text-[42px]">
         {p.title}
       </h1>
+      {p.subhead && (
+        <p className="mt-s3 max-w-3xl text-[19px] font-medium leading-snug text-ink/80 sm:text-[21px]">{p.subhead}</p>
+      )}
       <p className="mt-s3 text-[13px] text-muted">
         <Link
           href={`/authors/#${p.author.toLowerCase().replace(/[^a-z]+/g, "-")}`}

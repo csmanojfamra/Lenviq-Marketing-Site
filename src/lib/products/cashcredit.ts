@@ -14,7 +14,7 @@ export const CASH_CREDIT: ProductSpec = {
   title: "Cash credit and overdraft software for NBFCs",
   description:
     "Cash credit software for NBFCs: drawing power from stock statements, ad-hoc limits, renewal, and the three ways a limit turns non-performing.",
-  h1: "Cash credit and overdraft, where there is no instalment to miss.",
+  h1: "Cash credit and overdraft software for NBFCs, where there is no instalment to miss",
   intro: [
     "A working-capital limit has no repayment schedule. The borrower draws and repays as the business needs, interest accrues on whatever was outstanding that day, and the lender's question is never “did the instalment arrive” — it is whether the account is being operated, whether the security still supports what has been drawn, and whether the interest is being serviced. A system built around an EMI schedule answers none of those, which is why the [loan management](/loan-management-system/) side of this book is built on the account rather than on a schedule.",
     "For NBFCs running cash credit and overdraft limits against stock and book debts, or clean, where the limit is renewed annually and the drawing power moves every month.",

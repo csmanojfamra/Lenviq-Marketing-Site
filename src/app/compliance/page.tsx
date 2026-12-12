@@ -7,7 +7,7 @@ import { Reveal } from "@/components/reveal";
 import { Shot } from "@/components/shot";
 
 export const metadata: Metadata = pageMetadata({
-  title: "NBFC compliance software for RBI lending rules",
+  title: "NBFC compliance software: RBI returns, KFS, IRAC",
   description:
     "The Key Facts Statement, penal charges as charges, day-end IRAC classification, SMA buckets, CKYC and bureau reporting — each with the direction it comes from.",
   path: "/compliance/",
@@ -301,7 +301,7 @@ export default function CompliancePage() {
         <Reveal>
           <p className="text-[13px] font-semibold uppercase tracking-wide text-cta">Compliance</p>
           <h1 className="mt-s2 max-w-4xl text-[34px] font-extrabold leading-[1.1] tracking-display-tight text-ink sm:text-[46px]">
-            {POSITIONS.length} RBI positions, and the direction each one comes from.
+            NBFC compliance software: {POSITIONS.length} RBI positions and the direction each comes from
           </h1>
           <p className="mt-s4 max-w-prose text-[18px] leading-prose text-slate-mid">
             A compliance head can check every line below against the circular rather than take it on

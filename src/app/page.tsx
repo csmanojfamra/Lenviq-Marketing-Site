@@ -9,7 +9,7 @@ import { Shot } from "@/components/shot";
 import { HeroPortfolioCard } from "@/components/hero-portfolio-card";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Lenviq — loan management and origination software for NBFCs",
+  title: "Lenviq · Lending software for NBFCs in India",
   description:
     "Loan origination, servicing, accounting and RBI reporting for NBFCs — built around the regulatory positions a lender is actually examined on.",
   path: "/",
@@ -112,7 +112,7 @@ export default function HomePage() {
             */}
             <Reveal stage={2} as="h1">
               <span className="mt-s3 block text-[38px] font-extrabold leading-[1.08] tracking-display-tight text-ink sm:text-[52px]">
-                The lending system that can show its working.
+                Lending software for India’s NBFCs that can show its working
               </span>
             </Reveal>
             <Reveal stage={3}>

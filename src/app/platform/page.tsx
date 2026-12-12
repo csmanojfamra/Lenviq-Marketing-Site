@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
    * already work in it. The URL stays: a rename would move whatever standing this path has for the
    * sake of a keyword in a slug, which is not worth much any more.
    */
-  title: "NBFC software: origination, loan management and the accounting under both",
+  title: "NBFC software: origination, LMS and accounting",
   description:
     "NBFC software for the whole lifecycle: lead to disbursement, servicing, collections, day-end IRAC classification and provisioning, and the accounting under it.",
   path: "/platform/",

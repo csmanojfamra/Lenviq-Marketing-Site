@@ -67,7 +67,7 @@ export default function Page() {
       <Section className="pt-s7">
         <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-slate-mid">Loan origination</p>
         <h1 className="mt-s2 max-w-4xl text-[34px] font-extrabold leading-[1.1] tracking-display-tight text-ink sm:text-[46px]">
-          Loan origination software, from the enquiry to the release.
+          Loan origination software for NBFCs, from the enquiry to the release
         </h1>
         <p className="mt-s4 max-w-prose text-[18px] leading-prose text-slate-mid">
           Origination is the half of lending that happens before there is a loan. A lead becomes an

@@ -2222,3 +2222,82 @@ describe("structured data matches the page it is on", () => {
     }
   });
 });
+
+/**
+ * The title and the H1 say the term a lender searches for (SEO week 1, T3).
+ *
+ * The pages were headed by sentences about lending — "A gold book is priced by the day and released
+ * by the clock" — which is a good line and tells a search result nothing. Each now opens on the
+ * plain term and keeps the sentence beneath it. Read from the build, with the brand suffix on, so
+ * what is asserted is what a search result shows.
+ */
+describe("titles and H1s name what the page is", () => {
+  const OUT = resolve(__dirname, "../out");
+  const html = (p: string) => readFileSync(join(OUT, p, "index.html"), "utf8");
+  const decode = (s: string) =>
+    s.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/<!--.*?-->/g, "");
+  const title = (h: string) => decode(/<title>([^<]*)<\/title>/.exec(h)?.[1] ?? "");
+  const h1s = (h: string) => [...h.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => decode(m[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim());
+
+  const PAGES: [path: string, title: string, h1: string][] = [
+    ["/", "Lenviq · Lending software for NBFCs in India", "Lending software for India’s NBFCs that can show its working"],
+    ["/platform/", "NBFC software: origination, LMS and accounting · Lenviq", "NBFC software, from the lead to the closure letter."],
+    ["/loan-management-system/", "Loan management software for NBFCs (LMS) · Lenviq", "Loan management software for NBFCs, from disbursement to the no-dues letter"],
+    ["/loan-origination-software/", "Loan origination software (LOS) for NBFCs · Lenviq", "Loan origination software for NBFCs, from the enquiry to the release"],
+    ["/loan-against-property-software/", "Loan against property software for NBFCs · Lenviq", "Loan against property software for NBFCs"],
+    ["/gold-loan-software/", "Gold loan software for NBFCs: LTV, renewal, auction · Lenviq", "Gold loan software for NBFCs, built to the RBI 2025 Directions"],
+    ["/microfinance-software/", "Microfinance software for NBFC-MFIs and JLG loans · Lenviq", "Microfinance and JLG loan software: one approval per centre, one account per member"],
+    ["/compliance/", "NBFC compliance software: RBI returns, KFS, IRAC · Lenviq", "NBFC compliance software: 13 RBI positions and the direction each comes from"],
+    ["/business-loan-software/", "Business loan software for NBFCs · Lenviq", "Business loan software for NBFCs, for borrowers that are not people"],
+    ["/vehicle-loan-software/", "Vehicle loan software for NBFCs · Lenviq", "Vehicle loan software for NBFCs: the security drives away, and keeps its own calendar"],
+    ["/personal-loan-software/", "Personal loan software for NBFCs · Lenviq", "Personal loan software for NBFCs: with no security, the file is the underwriting"],
+    ["/cash-credit-software/", "Cash credit and overdraft software for NBFCs · Lenviq", "Cash credit and overdraft software for NBFCs, where there is no instalment to miss"],
+    ["/blog/nbfc-software-complete-guide/", "What is NBFC software? Features, layers and what to buy · Lenviq", "What is NBFC software? The features and layers of the stack"],
+    ["/blog/loan-management-software-for-nbfc/", "How a loan management system works in an NBFC · Lenviq", "How a loan management system works in an NBFC"],
+    ["/blog/gold-loan-management-software-nbfc/", "How to manage a gold loan book in an NBFC · Lenviq", "How to manage a gold loan book in an NBFC"],
+  ];
+
+  it.runIf(existsSync(OUT))("carries the agreed title and H1 on each of the fifteen pages", () => {
+    for (const [p, t, h] of PAGES) {
+      const page = html(p);
+      expect(title(page), p).toBe(t);
+      expect(h1s(page), p).toEqual([h]);
+    }
+  });
+
+  it.runIf(existsSync(OUT))("says the count of positions the compliance page actually lists", () => {
+    const page = html("/compliance/");
+    const n = Number(/(\d+) RBI positions/.exec(h1s(page)[0])?.[1]);
+    expect(n).toBeGreaterThan(0);
+    // one anchored entry per position, inside the section the H1 introduces
+    const section = page.slice(page.indexOf('id="positions"'), page.indexOf('id="classification"'));
+    const listed = [...section.matchAll(/<div id="[a-z0-9-]+" class="scroll-mt-24"/g)].length;
+    expect(listed).toBe(n);
+  });
+
+  it.runIf(existsSync(OUT))("keeps the line each page used to open on, under the new heading", () => {
+    const kept: [string, string][] = [
+      ["/loan-against-property-software/", "Most of a property loan happens before the money moves."],
+      ["/gold-loan-software/", "A gold book is priced by the day and released by the clock."],
+      ["/microfinance-software/", "One approval for the centre. An ordinary loan account for each member."],
+      ["/blog/nbfc-software-complete-guide/", "NBFC software: the complete guide to what the stack actually contains"],
+      ["/blog/loan-management-software-for-nbfc/", "Loan management software for an NBFC: what it has to do, and how to evaluate it"],
+      ["/blog/gold-loan-management-software-nbfc/", "Gold loan management software for NBFCs: what the 2025 directions require"],
+    ];
+    for (const [p, line] of kept) {
+      const page = decode(html(p));
+      const at = page.indexOf(line);
+      expect(at, `${p}: the old line is gone`).toBeGreaterThan(page.indexOf("</h1>"));
+    }
+  });
+
+  it.runIf(existsSync(OUT))("has exactly one H1 on every page of the site", () => {
+    const pages = execSync(`find ${OUT} -name index.html`, { encoding: "utf8" }).trim().split("\n");
+    const wrong = pages
+      // A page held out of the index is not a search result; `/preview/not-published/` is a notice with no heading.
+      .filter((f) => !/<meta name="robots" content="noindex/.test(readFileSync(f, "utf8")))
+      .map((f) => [f.replace(OUT, "").replace(/index\.html$/, ""), h1s(readFileSync(f, "utf8")).length] as const)
+      .filter(([, n]) => n !== 1);
+    expect(wrong).toEqual([]);
+  });
+});

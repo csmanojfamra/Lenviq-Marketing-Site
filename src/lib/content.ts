@@ -24,7 +24,21 @@ import { join } from "node:path";
  */
 export interface Post {
   slug: string;
+  /** The H1, and the name the post goes by everywhere on the site: cards, lists, breadcrumbs. */
   title: string;
+  /**
+   * The `<title>`, where it differs from the H1 — an optional `seoTitle:` in the front matter.
+   *
+   * A search result has about sixty characters and the brand takes nine of them, so the line that
+   * wins the click is often shorter and blunter than the heading a reader wants on the page.
+   * Falls back to `title`, which is what every post did before this field existed.
+   */
+  seoTitle: string;
+  /**
+   * An optional line under the H1, from `subhead:` — used where a post was re-headed for the term
+   * people search and the line it used to carry is worth keeping in view.
+   */
+  subhead?: string;
   /**
    * The standfirst. Shown on the blog index under the title, so it is written to be READ and is
    * often longer than a search result can display.
@@ -108,6 +122,8 @@ function parse(file: string): Post {
   return {
     slug: file.replace(/\.md$/, ""),
     title: meta.title ?? file,
+    seoTitle: meta.seoTitle || meta.title || file,
+    subhead: meta.subhead || undefined,
     description: meta.description ?? "",
     metaDescription: meta.metaDescription || meta.description || "",
     updated: meta.updated || undefined,

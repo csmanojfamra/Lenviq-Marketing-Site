@@ -13,7 +13,7 @@ export const BUSINESS: ProductSpec = {
   title: "Business loan software for NBFCs",
   description:
     "Business loan software for NBFCs: eleven constitutions with the KYC each one actually requires, promoter guarantees, and the accounting under it.",
-  h1: "Business loan software, for borrowers that are not people.",
+  h1: "Business loan software for NBFCs, for borrowers that are not people",
   intro: [
     "A business loan is the file where the borrower is a legal person rather than a natural one, and almost every difference follows from that. A private limited company cannot sign; its directors do. A partnership has no PAN separate from its deed. A HUF has a karta. The constitution decides who has to be on the file before it can move, and getting that wrong is not a data-entry error — it is a file that cannot be enforced.",
     "For NBFCs lending to proprietorships, partnerships, LLPs, companies, trusts and societies, secured or clean, where the promoter usually guarantees what the entity borrows.",
