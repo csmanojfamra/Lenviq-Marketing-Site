@@ -1,3 +1,5 @@
+import { JsonLd, breadcrumbList, faqPage, ORG_REF } from "@/lib/jsonld";
+import { postFaqs } from "@/lib/content";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -5,7 +7,7 @@ import { notFound } from "next/navigation";
 import { Section } from "@/components/ui";
 import { Shot, PhoneShot, type ShotMark } from "@/components/shot";
 import { allHelpIncludingDrafts, anyHelpBySlug, helpNeighbours, helpSections } from "@/lib/help";
-import { absolute, COMPANY } from "@/lib/site";
+import { absolute } from "@/lib/site";
 import { renderMarkdown } from "@/lib/markdown";
 import { suppressHeldBackLinks } from "@/lib/held-back";
 import { ProductCta } from "@/components/product-cta";
@@ -119,24 +121,18 @@ export default async function HelpPage({ params }: { params: Promise<{ slug: str
     "@type": "Article",
     headline: p.title,
     description: p.description,
-    author: { "@type": "Organization", name: COMPANY.legalName },
-    publisher: { "@type": "Organization", name: COMPANY.legalName },
+    author: ORG_REF,
+    publisher: ORG_REF,
     mainEntityOfPage: absolute(`/help/${p.slug}/`),
   };
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: absolute("/") },
-      { "@type": "ListItem", position: 2, name: "Help", item: absolute("/help/") },
-      { "@type": "ListItem", position: 3, name: p.title, item: absolute(`/help/${p.slug}/`) },
-    ],
-  };
+  const faqs = postFaqs(p.body);
+  const crumbs = breadcrumbList([{ name: "Help", path: "/help/" }, { name: p.title, path: `/help/${p.slug}/` }]);
 
   return (
     <Section className="pt-s7">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+      <JsonLd data={article} />
+      <JsonLd data={crumbs} />
+      {faqs.length > 0 && <JsonLd data={faqPage(faqs)} />}
       <nav className="text-[13px] text-muted">
         <Link href="/help/" className="hover:text-ink">Help</Link>
         <span className="px-1 text-line">/</span>

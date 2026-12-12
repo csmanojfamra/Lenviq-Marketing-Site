@@ -2067,3 +2067,153 @@ describe("no link needs a redirect and none is broken", () => {
     expect(conf).toMatch(/\/-\\d\+/);
   });
 });
+
+/**
+ * Structured data says what the page says, once.
+ *
+ * Read from the built HTML, never from a component: a node a template *would* emit is not a node.
+ * `scripts/check-jsonld.mjs` holds the other half — every type and property against schema.org's
+ * own vocabulary — and is not run here because it needs the vocabulary file from the network.
+ */
+describe("structured data matches the page it is on", () => {
+  const OUT = resolve(__dirname, "../out");
+  type Node = Record<string, any>;
+  const page = (path: string) => readFileSync(join(OUT, path, "index.html"), "utf8");
+  const nodes = (html: string): Node[] =>
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'", "#39": "'", nbsp: " " };
+  const visible = (html: string) =>
+    html
+      .replace(/<script[\s\S]*?<\/script>/g, " ")
+      .replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&([a-z0-9#]+);/gi, (m, e) => entities[e] ?? m)
+      .replace(/\s+/g, " ");
+  const meta = (html: string) =>
+    (/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "").replace(/&([a-z0-9#]+);/gi, (m, e) => entities[e] ?? m);
+  const all = () =>
+    execSync(`find ${OUT} -name index.html`, { encoding: "utf8" }).trim().split("\n")
+      .map((f) => f.replace(OUT, "").replace(/index\.html$/, ""));
+
+  const PRODUCT_PAGES = [
+    "/platform/", "/loan-origination-software/", "/loan-management-system/", "/compliance/",
+    "/loan-against-property-software/", "/gold-loan-software/", "/personal-loan-software/",
+    "/vehicle-loan-software/", "/business-loan-software/", "/cash-credit-software/", "/microfinance-software/",
+  ];
+
+  it.runIf(existsSync(OUT))("declares the organisation once on the home page, as the brief states it", () => {
+    const orgs = nodes(page("/")).filter((n) => n["@type"] === "Organization");
+    expect(orgs).toHaveLength(1);
+    const org = orgs[0];
+    expect(org.name).toBe("Lenviq");
+    expect(org.legalName).toBe(COMPANY.legalName);
+    expect(org.url).toBe("https://lenviq.in/");
+    expect(org.logo).toBe("https://lenviq.in/brand/lockup-horizontal.svg");
+    expect(org.email).toBe(COMPANY.email);
+    expect(org.telephone).toBe(COMPANY.phone);
+    // the address is the one the contact page prints, part for part
+    const contact = visible(page("/contact/"));
+    for (const part of [org.address.streetAddress, org.address.addressLocality, org.address.addressRegion, org.address.postalCode]) {
+      expect(contact, `the contact page does not show "${part}"`).toContain(part);
+    }
+  });
+
+  it.runIf(existsSync(OUT))("describes the product on every product page, from that page's own description", () => {
+    const names = new Set<string>();
+    for (const p of PRODUCT_PAGES) {
+      const html = page(p);
+      const apps = nodes(html).filter((n) => n["@type"] === "SoftwareApplication");
+      expect(apps, `${p}: ${apps.length} SoftwareApplication nodes`).toHaveLength(1);
+      const app = apps[0];
+      expect(app.name, p).toMatch(/^Lenviq/);
+      expect(app.applicationCategory, p).toBe("BusinessApplication");
+      expect(app.operatingSystem, p).toBe("Web");
+      expect(app.url, p).toBe(`https://lenviq.in${p}`);
+      expect(app.description, `${p}: not the meta description`).toBe(meta(html));
+      expect(app.provider["@id"], p).toBe("https://lenviq.in/#organization");
+      for (const k of ["offers", "price", "aggregateRating", "review"]) expect(app, `${p}: carries ${k}`).not.toHaveProperty(k);
+      names.add(app.name);
+    }
+    expect(names.size).toBe(PRODUCT_PAGES.length); // each page names its own
+    expect(names).toContain("Lenviq gold loan software");
+  });
+
+  it.runIf(existsSync(OUT))("places product, tool and glossary pages with a breadcrumb that ends on the page", () => {
+    const tools = all().filter((p) => /^\/tools\/[^/]+\/$/.test(p));
+    const terms = all().filter((p) => /^\/glossary\/[^/]+\/$/.test(p));
+    expect(tools.length).toBeGreaterThan(3);
+    expect(terms.length).toBeGreaterThan(10);
+    for (const p of [...PRODUCT_PAGES, ...tools, ...terms]) {
+      const crumbs = nodes(page(p)).filter((n) => n["@type"] === "BreadcrumbList");
+      expect(crumbs, `${p}: ${crumbs.length} breadcrumbs`).toHaveLength(1);
+      const items = crumbs[0].itemListElement;
+      expect(items.map((i: Node) => i.position), p).toEqual(items.map((_: Node, i: number) => i + 1));
+      expect(items[0], p).toMatchObject({ name: "Home", item: "https://lenviq.in/" });
+      expect(items[items.length - 1].item, p).toBe(`https://lenviq.in${p}`);
+      // every step is a page that exists
+      for (const i of items) expect(existsSync(join(OUT, new URL(i.item).pathname, "index.html")), `${p} → ${i.item}`).toBe(true);
+      if (PRODUCT_PAGES.includes(p) && p !== "/platform/") expect(items[1], p).toMatchObject({ name: "Platform", item: "https://lenviq.in/platform/" });
+    }
+  });
+
+  it.runIf(existsSync(OUT))("marks up every FAQ block, with the words the page prints", () => {
+    let withFaq = 0;
+    for (const p of all()) {
+      const html = page(p);
+      const faqs = nodes(html).filter((n) => n["@type"] === "FAQPage");
+      const hasBlock = /<h2[^>]*>(?:What lenders ask|Frequently asked questions|FAQs?)\b/i.test(html);
+      if (hasBlock) expect(faqs, `${p}: an FAQ block with no FAQPage`).toHaveLength(1);
+      expect(faqs.length, `${p}: more than one FAQPage`).toBeLessThanOrEqual(1);
+      if (!faqs.length) continue;
+      withFaq++;
+      const text = visible(html);
+      for (const q of faqs[0].mainEntity) {
+        expect(text, `${p}: question not on the page — ${q.name}`).toContain(q.name.replace(/\s+/g, " "));
+        if (PRODUCT_PAGES.includes(p)) {
+          expect(text, `${p}: answer not on the page — ${q.name}`).toContain(q.acceptedAnswer.text.replace(/\s+/g, " "));
+        }
+      }
+    }
+    expect(withFaq).toBeGreaterThanOrEqual(PRODUCT_PAGES.length);
+  });
+
+  it.runIf(existsSync(OUT))("types a blog post as a BlogPosting published by the organisation", () => {
+    // A renamed post leaves a shim at its old URL whose canonical is the new one. It is not a post.
+    const posts = all()
+      .filter((p) => /^\/blog\/[^/]+\/$/.test(p))
+      .filter((p) => page(p).includes(`rel="canonical" href="https://lenviq.in${p}"`));
+    expect(posts.length).toBeGreaterThan(20);
+    for (const p of posts) {
+      const post = nodes(page(p)).filter((n) => n["@type"] === "BlogPosting");
+      expect(post, `${p}: ${post.length} BlogPosting nodes`).toHaveLength(1);
+      const b = post[0];
+      expect(visible(page(p)), `${p}: headline not on the page`).toContain(b.headline.replace(/\s+/g, " "));
+      expect(b.datePublished, p).toMatch(/^\d{4}-\d{2}-\d{2}/);
+      expect(b.dateModified >= b.datePublished, `${p}: modified before published`).toBe(true);
+      expect(b.author, p).toMatchObject({ "@type": "Person" });
+      expect(b.author.name, p).toBeTruthy();
+      expect(b.publisher["@id"], p).toBe("https://lenviq.in/#organization");
+    }
+  });
+
+  it.runIf(existsSync(OUT))("never repeats a type on one page, and never describes a second organisation", () => {
+    for (const p of all()) {
+      const ns = nodes(page(p));
+      const types = ns.map((n) => n["@type"]);
+      expect(new Set(types).size, `${p}: ${types.join(", ")}`).toBe(types.length);
+      // every other mention of an organisation is a reference to the one declared in the layout
+      const refs = JSON.stringify(ns.filter((n) => n["@type"] !== "Organization")).match(/"@type":"Organization"[^}]*/g) ?? [];
+      for (const r of refs) expect(r, p).toContain('"@id":"https://lenviq.in/#organization"');
+    }
+  });
+
+  it.runIf(existsSync(OUT))("claims nothing the site may not claim", () => {
+    const banned = /RBI[- ]approved|ISO ?27001|SOC ?2|\bPCI\b|aggregateRating|ratingValue|reviewCount|No\. ?1\b|\bbest\b/i;
+    for (const p of [...PRODUCT_PAGES, "/"]) {
+      for (const n of nodes(page(p)).filter((x) => x["@type"] !== "FAQPage")) {
+        expect(JSON.stringify(n), `${p} ${n["@type"]}`).not.toMatch(banned);
+      }
+    }
+  });
+});

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd, softwareApplication, breadcrumbList, faqPage, productName } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHead, Spec, ButtonLink } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
@@ -58,19 +59,12 @@ const FAQS = [
 ];
 
 export default function Page() {
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      {/* The description is this page's own meta description, read from `metadata` so the two are one string. */}
+      <JsonLd data={softwareApplication({ name: productName("Loan management system"), description: metadata.description as string, path: "/loan-management-system/" })} />
+      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform/" }, { name: "Loan management", path: "/loan-management-system/" }])} />
+      <JsonLd data={faqPage(FAQS)} />
 
       <Section className="pt-s7">
         <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-slate-mid">Loan management</p>

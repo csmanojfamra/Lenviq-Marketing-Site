@@ -1,7 +1,8 @@
+import { JsonLd, breadcrumbList, ORG_REF } from "@/lib/jsonld";
 import Link from "next/link";
 import { Section } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
-import { absolute, COMPANY, SITE } from "@/lib/site";
+import { absolute, SITE } from "@/lib/site";
 import { TOOLS, type Tool } from "@/lib/tools";
 import { postBySlug } from "@/lib/content";
 import { ProductCta, ProductCtaCompact } from "@/components/product-cta";
@@ -78,24 +79,16 @@ export function ToolPage({ tool, children }: { tool: Tool; children: React.React
     url,
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-    publisher: { "@type": "Organization", name: COMPANY.legalName },
+    provider: ORG_REF,
   };
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: absolute("/") },
-      { "@type": "ListItem", position: 2, name: "Tools", item: absolute("/tools/") },
-      { "@type": "ListItem", position: 3, name: tool.name, item: url },
-    ],
-  };
+  const crumbs = breadcrumbList([{ name: "Tools", path: "/tools/" }, { name: tool.name, path: `/tools/${tool.slug}/` }]);
 
   const others = TOOLS.filter((t) => t.slug !== tool.slug);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(app) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+      <JsonLd data={app} />
+      <JsonLd data={crumbs} />
 
       <Section className="pt-s7">
         <Reveal>

@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbList, faqPage, ORG_REF } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { notFound } from "next/navigation";
 import { Section } from "@/components/ui";
 import { allPostsIncludingDrafts, anyPostBySlug, postFaqs, readingList, relatedPosts } from "@/lib/content";
 import { toolBySlug } from "@/lib/tools";
-import { absolute, COMPANY } from "@/lib/site";
+import { absolute } from "@/lib/site";
 import { renderMarkdown, outline, splitAtMidHeading } from "@/lib/markdown";
 import { autolinkGlossary } from "@/lib/autolink";
 import { suppressHeldBackLinks } from "@/lib/held-back";
@@ -107,7 +108,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const article = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    // BlogPosting, the specific type: every one of these is a dated, bylined post under /blog/.
+    "@type": "BlogPosting",
     headline: p.title,
     description: p.description,
     datePublished: p.date,
@@ -134,7 +136,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       name: p.author,
       url: absolute(`/authors/#${p.author.toLowerCase().replace(/[^a-z]+/g, "-")}`),
     },
-    publisher: { "@type": "Organization", name: COMPANY.legalName },
+    publisher: ORG_REF,
     mainEntityOfPage: absolute(`/blog/${p.slug}/`),
   };
 
@@ -147,32 +149,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
    * prose the reader sees — so neither can describe a page that has since changed.
    */
   const faqs = postFaqs(p.body);
-  const faqLd = faqs.length
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      }
-    : null;
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: absolute("/") },
-      { "@type": "ListItem", position: 2, name: "Blog", item: absolute("/blog/") },
-      { "@type": "ListItem", position: 3, name: p.title, item: absolute(`/blog/${p.slug}/`) },
-    ],
-  };
+  const faqLd = faqs.length ? faqPage(faqs) : null;
+  const crumbs = breadcrumbList([{ name: "Blog", path: "/blog/" }, { name: p.title, path: `/blog/${p.slug}/` }]);
 
   return (
     <Section className="pt-s7">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
+      <JsonLd data={article} />
+      <JsonLd data={crumbs} />
+      {faqLd && <JsonLd data={faqLd} />}
       {/*
         * A reviewer has to be able to tell. The page is otherwise identical to a published one, and
         * somebody sent this URL should not have to read the page source to find out whether what they

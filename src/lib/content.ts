@@ -243,6 +243,17 @@ export function postFaqs(body: string): { q: string; a: string }[] {
     const answer = plainText(rest.join(" "));
     if (head?.trim() && answer) out.push({ q: plainText(head), a: answer });
   }
+  /*
+   * The older posts write the question as a bold line of its own and the answer under it, with no
+   * `###`. Those blocks are just as visible on the page and were being marked up as nothing.
+   */
+  if (!out.length) {
+    const bold = section.split(/^\*\*(.+?)\*\*[ \t]*$/m);
+    for (let j = 1; j + 1 < bold.length; j += 2) {
+      const answer = plainText(bold[j + 1].replace(/\n/g, " "));
+      if (bold[j].trim() && answer) out.push({ q: plainText(bold[j]), a: answer });
+    }
+  }
   return out;
 }
 

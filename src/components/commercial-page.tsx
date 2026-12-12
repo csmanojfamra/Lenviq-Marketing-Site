@@ -4,7 +4,8 @@ import { ProductCta, ProductCtaCompact } from "@/components/product-cta";
 import { renderMarkdown, outline, splitAtMidHeading } from "@/lib/markdown";
 import { autolinkGlossary } from "@/lib/autolink";
 import { heldBackPaths, suppressHeldBackLinks } from "@/lib/held-back";
-import { postBySlug } from "@/lib/content";
+import { postBySlug, postFaqs } from "@/lib/content";
+import { JsonLd, breadcrumbList, faqPage } from "@/lib/jsonld";
 import type { CommercialPage } from "@/lib/commercial";
 
 /**
@@ -76,8 +77,17 @@ export function CommercialArticle({ page, crumb }: { page: CommercialPage; crumb
     .map((e) => readingHref(e, heldForList))
     .filter((x): x is { href: string; label: string } => x !== null);
 
+  /*
+   * The questions under "Frequently asked questions", read out of the body the reader sees, and
+   * where the page sits. Nothing else: a commercial page has no byline and no date to claim.
+   */
+  const faqs = postFaqs(page.body);
+  const here = `${crumb.href}${page.slug}/`;
+
   return (
     <Band className="pt-s7">
+      <JsonLd data={breadcrumbList([{ name: crumb.label, path: crumb.href }, { name: page.title, path: here }])} />
+      {faqs.length > 0 && <JsonLd data={faqPage(faqs)} />}
       {page.draft && (
         <div className="mb-s5 rounded-card border border-line border-l-[3px] border-l-[color:var(--color-warning)] bg-subtle p-s4">
           <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Draft — pending review</p>

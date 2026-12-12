@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbList } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -101,20 +102,12 @@ export default async function TermPage({ params }: { params: Promise<{ slug: str
     url: absolute(`/glossary/${t.slug}/`),
     inDefinedTermSet: absolute("/glossary/"),
   };
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: absolute("/") },
-      { "@type": "ListItem", position: 2, name: "Glossary", item: absolute("/glossary/") },
-      { "@type": "ListItem", position: 3, name: t.term, item: absolute(`/glossary/${t.slug}/`) },
-    ],
-  };
+  const crumbs = breadcrumbList([{ name: "Glossary", path: "/glossary/" }, { name: t.term, path: `/glossary/${t.slug}/` }]);
 
   return (
     <Section className="pt-s7">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+      <JsonLd data={jsonld} />
+      <JsonLd data={crumbs} />
       <nav className="text-[13px] text-muted">
         <Link href="/glossary/" className="hover:text-ink">
           Glossary
