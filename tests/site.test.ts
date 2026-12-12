@@ -2252,7 +2252,7 @@ describe("titles and H1s name what the page is", () => {
     ["/vehicle-loan-software/", "Vehicle loan software for NBFCs · Lenviq", "Vehicle loan software for NBFCs: the security drives away, and keeps its own calendar"],
     ["/personal-loan-software/", "Personal loan software for NBFCs · Lenviq", "Personal loan software for NBFCs: with no security, the file is the underwriting"],
     ["/cash-credit-software/", "Cash credit and overdraft software for NBFCs · Lenviq", "Cash credit and overdraft software for NBFCs, where there is no instalment to miss"],
-    ["/blog/nbfc-software-complete-guide/", "What is NBFC software? Features, layers and what to buy · Lenviq", "What is NBFC software? The features and layers of the stack"],
+    ["/blog/nbfc-software-complete-guide/", "What is NBFC software? Features and what to buy · Lenviq", "What is NBFC software? The features and layers of the stack"],
     ["/blog/loan-management-software-for-nbfc/", "How a loan management system works in an NBFC · Lenviq", "How a loan management system works in an NBFC"],
     ["/blog/gold-loan-management-software-nbfc/", "How to manage a gold loan book in an NBFC · Lenviq", "How to manage a gold loan book in an NBFC"],
   ];
