@@ -282,7 +282,7 @@ export default function CompliancePage() {
     <>
       {/* The description is this page's own meta description, read from `metadata` so the two are one string. */}
       <JsonLd data={softwareApplication({ name: productName("NBFC compliance software"), description: metadata.description as string, path: "/compliance/" })} />
-      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform/" }, { name: "Compliance", path: "/compliance/" }])} />
+      <JsonLd data={breadcrumbList([{ name: "Product", path: "/platform/" }, { name: "Compliance", path: "/compliance/" }])} />
       <JsonLd data={faqPage(FAQS)} />
       <Section className="pt-s7">
         {/*

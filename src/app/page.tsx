@@ -1,3 +1,4 @@
+import { JsonLd, softwareApplication } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -86,6 +87,11 @@ const FAQ = [
 export default function HomePage() {
   return (
     <>
+      {/*
+        * The product, on the page a search for its name lands on. Same builder as the product pages,
+        * described by this page's own meta description; no offer, price or rating.
+        */}
+      <JsonLd data={softwareApplication({ name: SITE.name, description: metadata.description as string, path: "/" })} />
       {/* ---------------------------------------------------------------- hero */}
       <Section className="pt-s7 md:pt-s8">
         <div className="grid items-center gap-s6 lg:grid-cols-[1.1fr_0.9fr]">

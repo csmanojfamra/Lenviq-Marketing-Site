@@ -2136,6 +2136,11 @@ describe("structured data matches the page it is on", () => {
       names.add(app.name);
     }
     expect(names.size).toBe(PRODUCT_PAGES.length); // each page names its own
+    // ...and the home page, where a search for the name lands, carries the product too
+    const home = nodes(page("/")).filter((n) => n["@type"] === "SoftwareApplication");
+    expect(home).toHaveLength(1);
+    expect(home[0]).toMatchObject({ name: "Lenviq", url: "https://lenviq.in/", description: meta(page("/")) });
+    expect(home[0]).not.toHaveProperty("offers");
     expect(names).toContain("Lenviq gold loan software");
   });
 
@@ -2153,7 +2158,7 @@ describe("structured data matches the page it is on", () => {
       expect(items[items.length - 1].item, p).toBe(`https://lenviq.in${p}`);
       // every step is a page that exists
       for (const i of items) expect(existsSync(join(OUT, new URL(i.item).pathname, "index.html")), `${p} → ${i.item}`).toBe(true);
-      if (PRODUCT_PAGES.includes(p) && p !== "/platform/") expect(items[1], p).toMatchObject({ name: "Platform", item: "https://lenviq.in/platform/" });
+      if (PRODUCT_PAGES.includes(p) && p !== "/platform/") expect(items[1], p).toMatchObject({ name: "Product", item: "https://lenviq.in/platform/" });
     }
   });
 

@@ -63,7 +63,7 @@ export default function Page() {
     <>
       {/* The description is this page's own meta description, read from `metadata` so the two are one string. */}
       <JsonLd data={softwareApplication({ name: productName("Loan management system"), description: metadata.description as string, path: "/loan-management-system/" })} />
-      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform/" }, { name: "Loan management", path: "/loan-management-system/" }])} />
+      <JsonLd data={breadcrumbList([{ name: "Product", path: "/platform/" }, { name: "Loan management", path: "/loan-management-system/" }])} />
       <JsonLd data={faqPage(FAQS)} />
 
       <Section className="pt-s7">

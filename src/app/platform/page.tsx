@@ -93,7 +93,7 @@ export default function PlatformPage() {
     <>
       {/* The description is this page's own meta description, read from `metadata` so the two are one string. */}
       <JsonLd data={softwareApplication({ name: SITE.name, description: metadata.description as string, path: "/platform/" })} />
-      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform/" }])} />
+      <JsonLd data={breadcrumbList([{ name: "Product", path: "/platform/" }])} />
       <JsonLd data={faqPage(FAQS)} />
       <Section className="pt-s7">
         <Reveal>

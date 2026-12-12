@@ -46,7 +46,8 @@ export function ProductPage({ spec }: { spec: ProductSpec }) {
   return (
     <>
       <JsonLd data={softwareApplication({ name: productName(spec.title), description: spec.description, path: `/${spec.slug}/` })} />
-      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform/" }, { name: spec.eyebrow, path: `/${spec.slug}/` }])} />
+      {/* "Product" is the word the menu uses for this section; the breadcrumb says what the reader sees. */}
+      <JsonLd data={breadcrumbList([{ name: "Product", path: "/platform/" }, { name: spec.eyebrow, path: `/${spec.slug}/` }])} />
       <JsonLd data={faqPage(spec.faqs)} />
 
       <Section className="pt-s7">
