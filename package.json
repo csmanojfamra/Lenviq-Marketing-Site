@@ -4,19 +4,21 @@
   "version": "0.1.0",
   "description": "Marketing site for lenviq.in. Standalone: its own brand sources, its own guards, no product code.",
   "scripts": {
-    "prebuild": "node scripts/build-stamp.mjs && node scripts/sync-brand.mjs && node scripts/emit-help-map.mjs",
+    "prebuild": "node scripts/build-stamp.mjs && node scripts/sync-brand.mjs && node scripts/emit-help-map.mjs && node scripts/emit-indexnow-key.mjs",
     "dev": "next dev -p 3100",
     "build": "next build",
     "start": "npx serve out",
     "test": "vitest run",
     "check": "npm run typecheck && vitest run",
-    "predev": "node scripts/build-stamp.mjs && node scripts/sync-brand.mjs && node scripts/emit-help-map.mjs",
+    "predev": "node scripts/build-stamp.mjs && node scripts/sync-brand.mjs && node scripts/emit-help-map.mjs && node scripts/emit-indexnow-key.mjs",
     "check:live": "node scripts/check-live.mjs",
     "typecheck": "node scripts/build-stamp.mjs && tsc --noEmit",
     "pretest": "node scripts/build-stamp.mjs",
     "build:brand": "node scripts/build-brand.mjs",
     "seo:map": "npx --yes tsx scripts/seo-intent-map.mjs",
-    "check:delivery": "node scripts/check-delivery.mjs"
+    "check:delivery": "node scripts/check-delivery.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
+    "indexnow:dry": "node scripts/indexnow.mjs --dry-run"
   },
   "dependencies": {
     "next": "^16.2.10",

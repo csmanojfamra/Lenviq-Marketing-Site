@@ -1,3 +1,4 @@
+import { everyPageSection } from "@/lib/site-index";
 import { SITE, COMPANY, absolute } from "@/lib/site";
 import { asciiOnly } from "@/lib/ascii";
 import { WHAT_IS_LENVIQ, WHO_ITS_FOR } from "@/lib/canonical";
@@ -77,11 +78,21 @@ ${posts.slice(0, 60).map(line).join("\n")}
 `;
 
   /*
+   * Every live page the text above did not already name, from the list the sitemap is built from.
+   * The hand-written sections stay as the introduction; this is what makes the file complete.
+   */
+  const full = `${body}
+## Every other page
+
+${everyPageSection(body, (p, url) => `- [${p.title}](${url})${p.note ? `: ${p.note}` : ""}`, absolute)}
+`;
+
+  /*
    * ASCII, so the file reads the same whatever charset a client assumes. The header below is
    * correct and is discarded by `output: "export"`; `src/lib/ascii.ts` says why that matters and
    * what was measured on the live file.
    */
-  return new Response(asciiOnly(body, "/llms.txt"), {
+  return new Response(asciiOnly(full, "/llms.txt"), {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

@@ -106,6 +106,30 @@ unreadable, which is worse than either state alone.
 aaPanel + nginx serves the static export at `lenviq.in` and `www.lenviq.in`. `app.lenviq.in` and
 `admin.lenviq.in` are the product and are served separately — nothing here touches them.
 
+### After every deploy: tell the search engines what changed
+
+There is no deploy script in this repository — the export in `out/` is put on the host by hand —
+so this is a step to run, not a hook that fires:
+
+```bash
+npm run build          # writes out/, including the IndexNow key file at the site root
+#  … upload out/ to the host …
+npm run check:live     # the live site reports the commit that was just built
+npm run indexnow:dry   # what would be sent; touches nothing
+npm run indexnow       # sends it
+```
+
+`npm run indexnow` posts to `api.indexnow.org` the pages whose `lastmod` in the sitemap is later
+than the last ping — and `lastmod` is the date each page's own source last changed, so that is the
+set a deploy actually altered. It refuses to send unless the live site serves the key file and
+reports the same commit as `out/`, because announcing a change that is not live sends a crawler to
+fetch the old page. The key is in `indexnow.json`; it is public by design.
+
+### Redirects the host has to make
+
+`deploy/nginx-redirects.conf` — one hop from http, from `www`, and from a URL without its trailing
+slash. Paste it at the TOP of the `server { }` block; the file says how to verify it.
+
 ### Caching headers the host is not sending
 
 `lenviq.in` responds with **no `Cache-Control` header at all**. gzip is on, so transfer is fine, but

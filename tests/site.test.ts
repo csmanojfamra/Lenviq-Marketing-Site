@@ -138,7 +138,14 @@ describe("a draft does not ship", () => {
     const content = stripComments(src("src/lib/content.ts"));
     expect(content).toMatch(/publishedPosts = \(\): Post\[\] => all\(\)\.filter\(\(p\) => !p\.draft\)/);
     // The sitemap is a listing: a draft must not be offered to a search engine.
-    expect(stripComments(src("src/app/sitemap.ts"))).toMatch(/publishedPosts\(\)/);
+    // It is built from `livePages()` (lib/site-index), and that list reads only the published loaders.
+    expect(stripComments(src("src/app/sitemap.ts"))).toMatch(/livePages\(\)/);
+    const index = stripComments(src("src/lib/site-index.ts"));
+    expect(index).toMatch(/publishedPosts\(\)/);
+    expect(index).toMatch(/publishedHelp\(\)/);
+    expect(index).toMatch(/publishedCommercial\(/);
+    expect(index).toMatch(/publishedRoutes\(\)/);
+    expect(index).not.toMatch(/allPostsIncludingDrafts|allHelpIncludingDrafts|allCommercial|everyCommercialPage|ROUTE_PAGES/);
     // The index, the related-posts block and the authors page all read the same filter.
     expect(stripComments(src("src/app/blog/page.tsx"))).toMatch(/publishedPosts\(\)/);
     expect(content).toMatch(/relatedPosts[\s\S]{0,400}publishedPosts\(\)/);
@@ -2385,5 +2392,99 @@ describe("owner pages are linked in the words they own", () => {
       const from = [...depth.keys()].filter((p) => p !== m && links(p).includes(m));
       expect(from.length, `${m}: ${from.length} pages link to it`).toBeGreaterThanOrEqual(8);
     }
+  });
+});
+
+/**
+ * The sitemap, the two text files and the IndexNow key agree about what is live (SEO week 1, T5).
+ */
+describe("the sitemap, llms files and IndexNow describe the same live site", () => {
+  const OUT = resolve(__dirname, "../out");
+  const read = (p: string) => readFileSync(join(OUT, p), "utf8");
+  const entries = () =>
+    [...read("sitemap.xml").matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
+      url: /<loc>([^<]+)<\/loc>/.exec(m[1])![1],
+      lastmod: /<lastmod>([^<]+)<\/lastmod>/.exec(m[1])?.[1],
+    }));
+  const pagesOf = () => entries().filter((e) => e.url.endsWith("/"));
+  const fullHistory = () => {
+    try {
+      return execSync("git rev-parse --is-shallow-repository", { cwd: SITE, encoding: "utf8" }).trim() === "false";
+    } catch {
+      return false;
+    }
+  };
+
+  it.runIf(existsSync(OUT))("lists every indexable page that was built, and nothing that was not", () => {
+    const built = execSync(`find ${OUT} -name index.html`, { encoding: "utf8" }).trim().split("\n")
+      .filter((f) => !/<meta name="robots" content="noindex/.test(readFileSync(f, "utf8")))
+      // a renamed post's shim: its canonical is somewhere else
+      .filter((f) => {
+        const p = f.replace(OUT, "").replace(/index\.html$/, "");
+        return readFileSync(f, "utf8").includes(`rel="canonical" href="https://lenviq.in${p}"`);
+      })
+      .map((f) => `https://lenviq.in${f.replace(OUT, "").replace(/index\.html$/, "")}`)
+      .sort();
+    expect(pagesOf().map((e) => e.url).sort()).toEqual(built);
+    // well formed: one loc per url, every loc on this host, no duplicates
+    const urls = entries().map((e) => e.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    for (const u of urls) expect(u).toMatch(/^https:\/\/lenviq\.in\//);
+  });
+
+  it.runIf(existsSync(OUT) && fullHistory())("dates each page from the last change to its own source, not from the build", () => {
+    const es = entries();
+    const built = Date.parse(JSON.parse(read("build-info.json")).builtAt);
+    for (const e of es) {
+      expect(e.lastmod, `${e.url}: no lastmod`).toBeTruthy();
+      expect(Date.parse(e.lastmod!), `${e.url}: dated after the build`).toBeLessThanOrEqual(built);
+    }
+    // the defect: one date for the whole site
+    expect(new Set(es.map((e) => e.lastmod!.slice(0, 10))).size).toBeGreaterThan(3);
+    // a post's date is its file's last commit
+    const slug = "rbi-key-facts-statement";
+    const committed = execSync(`git log -1 --format=%cI -- content/blog/${slug}.md`, { cwd: SITE, encoding: "utf8" }).trim();
+    const listed = es.find((e) => e.url === `https://lenviq.in/blog/${slug}/`)!.lastmod!;
+    expect(Date.parse(listed)).toBe(Date.parse(committed));
+    // two glossary terms share one file and still carry their own dates when only one was edited
+    const term = (s: string) => es.find((e) => e.url === `https://lenviq.in/glossary/${s}/`)!.lastmod!;
+    expect(Date.parse(term("dpd"))).toBeGreaterThan(Date.parse(term("npa")));
+  });
+
+  it("stamps no page with the time of the build", () => {
+    const code = stripComments(src("src/app/sitemap.ts")) + stripComments(src("src/lib/site-index.ts"));
+    expect(code).not.toMatch(/new Date\(\)/);
+  });
+
+  it.runIf(existsSync(OUT))("names every live page in llms.txt and in llms-full.txt", () => {
+    for (const file of ["llms.txt", "llms-full.txt"]) {
+      const text = read(file);
+      const missing = pagesOf().map((e) => e.url).filter((u) => !new RegExp(`${u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9/-])`).test(text));
+      expect(missing, `${file} does not name these`).toEqual([]);
+      // and nothing that is not live
+      const named = [...text.matchAll(/https:\/\/lenviq\.in\/[a-z0-9/-]*\//g)].map((m) => m[0]);
+      const live = new Set(pagesOf().map((e) => e.url));
+      expect([...new Set(named)].filter((u) => !live.has(u)), `${file} names a page that is not live`).toEqual([]);
+    }
+  });
+
+  it.runIf(existsSync(OUT))("serves the IndexNow key at the site root", () => {
+    const { host, key } = JSON.parse(src("indexnow.json"));
+    expect(host).toBe("lenviq.in");
+    expect(key).toMatch(/^[a-f0-9]{32}$/);
+    expect(read(`${key}.txt`)).toBe(key);
+  });
+
+  it.runIf(existsSync(OUT))("sends nothing on a dry run, and records nothing", () => {
+    const state = join(SITE, ".indexnow-state.json");
+    const before = existsSync(state) ? readFileSync(state, "utf8") : null;
+    // every request the script could make is refused, so a dry run that reached the network would fail
+    const out = execSync(
+      `node --import 'data:text/javascript,globalThis.fetch=()=>{throw new Error("network reached")}' scripts/indexnow.mjs --dry-run --all`,
+      { cwd: SITE, encoding: "utf8" },
+    );
+    expect(out).toMatch(/DRY RUN — nothing sent/);
+    expect(out).toContain(`${entries().length} pages`);
+    expect(existsSync(state) ? readFileSync(state, "utf8") : null).toBe(before);
   });
 });

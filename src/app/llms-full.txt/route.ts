@@ -1,3 +1,4 @@
+import { everyPageSection } from "@/lib/site-index";
 import { SITE, COMPANY, absolute } from "@/lib/site";
 import { asciiOnly } from "@/lib/ascii";
 import { WHAT_IS_LENVIQ, WHO_ITS_FOR } from "@/lib/canonical";
@@ -170,11 +171,22 @@ sign-up and no contact details.
 `;
 
   /*
+   * Every live page not already named above, from the list the sitemap is built from — so this
+   * file cannot fall behind the site again. It was missing twenty-one pages, the origination and
+   * servicing pages among them.
+   */
+  const full = `${body}
+## Every other page
+
+${everyPageSection(body, (p, url) => `- ${p.title}: ${url}`, absolute)}
+`;
+
+  /*
    * ASCII, so the file reads the same whatever charset a client assumes. The header below is
    * correct and is discarded by `output: "export"`; `src/lib/ascii.ts` says why that matters and
    * what was measured on the live file.
    */
-  return new Response(asciiOnly(body, "/llms-full.txt"), {
+  return new Response(asciiOnly(full, "/llms-full.txt"), {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }
