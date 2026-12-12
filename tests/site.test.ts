@@ -1986,3 +1986,84 @@ describe("the commercial layer is held back correctly", async () => {
     }
   });
 });
+
+/**
+ * Nothing the build ships sends a crawler to a URL that does not exist, or through two redirects.
+ *
+ * Search Console, 7 Nov 2026: ten URLs shaped like `/gold-loan-software/-53` returning 404, and
+ * four no-slash URLs (`/security`, `/compliance`, `/reports`, `/platform`) as redirect errors.
+ *
+ * The first was not a link at all. `proseLinks` keyed its anchors `${href}-${offset}`, React
+ * serialises keys into the page's inline payload, and a crawler reads any quoted string that looks
+ * like a path as one. So the guard is over every quoted string in the output, not only `href`.
+ *
+ * The second is the host's: a static export cannot redirect, and the site answered
+ * http → https → trailing slash as two hops. What the build can guarantee is that no link of its
+ * own ever needs a redirect — every internal href is the final URL — and `deploy/nginx-redirects.conf`
+ * carries the one-hop rules for everything arriving from outside.
+ */
+describe("no link needs a redirect and none is broken", () => {
+  const OUT = resolve(__dirname, "../out");
+  const files = (pattern: string) =>
+    execSync(`find ${OUT} -name '${pattern}'`, { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+
+  it("keys an inline prose link on nothing that reads as a path", () => {
+    const code = stripComments(src("src/lib/prose-links.tsx"));
+    expect(code).toMatch(/key=\{i\}/);
+    expect(code).not.toMatch(/key=\{`/);
+  });
+
+  it.runIf(existsSync(OUT))("ships no quoted string shaped like /page/-number", () => {
+    const hits: string[] = [];
+    for (const f of [...files("*.html"), ...files("*.txt")]) {
+      for (const m of readFileSync(f, "utf8").matchAll(/["'](\/[a-z0-9/-]*\/-\d+\/?)\\?["']/g)) {
+        hits.push(`${f.replace(`${OUT}/`, "")} → ${m[1]}`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it.runIf(existsSync(OUT))("points every internal href at a page that exists, at its final URL", () => {
+    const broken = new Set<string>();
+    const redirecting = new Set<string>();
+    const relativeHref = new Set<string>();
+    let checked = 0;
+    for (const f of files("*.html")) {
+      const page = f.replace(`${OUT}/`, "");
+      for (const m of readFileSync(f, "utf8").matchAll(/href="([^"]*)"/g)) {
+        const raw = m[1].replace(/&amp;/g, "&");
+        if (/^(https?:|mailto:|tel:|#|data:)/.test(raw) || raw === "") continue;
+        if (!raw.startsWith("/")) { relativeHref.add(`${page} → ${raw}`); continue; }
+        if (raw.startsWith("//")) continue;
+        const path = decodeURI(raw.split("#")[0].split("?")[0]);
+        checked++;
+        if (path.endsWith("/")) {
+          if (!existsSync(join(OUT, path, "index.html"))) broken.add(`${page} → ${raw}`);
+        } else if (existsSync(join(OUT, path, "index.html"))) {
+          redirecting.add(`${page} → ${raw}`); // a directory without its slash: the host redirects
+        } else if (!existsSync(join(OUT, path))) {
+          broken.add(`${page} → ${raw}`);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(1000); // a reader that found nothing proves nothing
+    expect([...relativeHref]).toEqual([]);
+    expect([...broken]).toEqual([]);
+    expect([...redirecting]).toEqual([]);
+  });
+
+  it("lists every page in the sitemap at its trailing-slash URL", () => {
+    // A file (llms.txt, ai-products.json) is its own final URL; a page is a directory.
+    const bad = sitemap().map((e) => e.url).filter((u) => !u.endsWith("/") && !/\.[a-z]+$/.test(u));
+    expect(bad).toEqual([]);
+  });
+
+  it("carries one-hop redirect rules for the host", () => {
+    const conf = src("deploy/nginx-redirects.conf");
+    // every rule returns the final URL: canonical scheme, canonical host, trailing slash
+    const returns = [...conf.matchAll(/^\s*return 301 (\S+);/gm)].map((m) => m[1]);
+    expect(returns.length).toBeGreaterThanOrEqual(3);
+    for (const r of returns) expect(r).toMatch(/^https:\/\/lenviq\.in/);
+    expect(conf).toMatch(/\/-\\d\+/);
+  });
+});

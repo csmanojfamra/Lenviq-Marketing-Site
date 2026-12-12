@@ -40,7 +40,13 @@ export function proseLinks(text: string): ReactNode {
     if (i > last) out.push(text.slice(last, i));
     out.push(
       <Link
-        key={`${m[2]}-${i}`}
+        /*
+         * The offset alone. This was `${href}-${offset}`, which reads as a path: the key is
+         * serialised into the page's inline payload as "/gold-loan-software/-53", a crawler took
+         * it for a link, and Search Console reported ten such URLs as 404 from 7 Nov 2026.
+         * Nothing in a key may look like a URL.
+         */
+        key={i}
         href={m[2]}
         className="underline decoration-line-strong underline-offset-4 hover:text-ink"
       >
